@@ -322,6 +322,56 @@
     padding: 30px 10px;
     font-size: 13px;
   }
+  .group-selector {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 18px;
+    padding: 10px 16px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+  .selector-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-right: 4px;
+  }
+  .group-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--card-subtle);
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .group-tab:hover {
+    border-color: var(--primary);
+    color: var(--text);
+  }
+  .group-tab.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #ffffff;
+  }
+  .group-tab .tab-count {
+    font-size: 11px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.08);
+  }
+  .group-tab.active .tab-count {
+    background: rgba(255, 255, 255, 0.25);
+    color: #ffffff;
+  }
   .err {
     color: var(--danger);
     background: var(--danger-light);
@@ -353,6 +403,8 @@
     <div class="meta-pill">正在初始化通信...</div>
   </div>
 
+  <div class="group-selector" id="group-selector" style="display:none;"></div>
+
   <div class="groups-grid" id="groups">
     <div class="empty">正在加载群聊巡视状态...</div>
   </div>
@@ -364,6 +416,22 @@
   let state = null;
   let fetchedAt = 0;
   let isRequesting = false;
+  let selectedUmo = (function () {
+    try { return localStorage.getItem("gw_selected_group") || "ALL"; } catch (e) { return "ALL"; }
+  })();
+  let lastSelectorHtml = "";
+
+  function shortUmo(umo) {
+    const s = String(umo || "");
+    const parts = s.split(":");
+    return parts.length >= 3 ? parts[parts.length - 1] : s;
+  }
+
+  window.selectGroup = function (umo) {
+    selectedUmo = umo;
+    try { localStorage.setItem("gw_selected_group", umo); } catch (e) {}
+    render();
+  };
 
   function pad(n) { return String(Math.max(0, n)).padStart(2, "0"); }
   function mmss(sec) {
@@ -530,17 +598,55 @@
       .join("");
   }
 
+  function renderSelector(groups) {
+    const selBox = document.getElementById("group-selector");
+    if (!groups || !groups.length) {
+      selBox.style.display = "none";
+      return;
+    }
+    if (selectedUmo !== "ALL" && !groups.some(function (g) { return g.umo === selectedUmo; })) {
+      selectedUmo = "ALL";
+    }
+    let totalDecisions = 0;
+    groups.forEach(function (g) { totalDecisions += (g.decisions || []).length; });
+
+    let html = '<span class="selector-label">📌 选择查看群聊：</span>';
+    html += '<button class="group-tab' + (selectedUmo === "ALL" ? ' active' : '') + '" onclick="window.selectGroup(\'ALL\')">' +
+      '<span>🌐 全部群聊 (' + groups.length + ')</span>' +
+      '<span class="tab-count">' + totalDecisions + '</span></button>';
+
+    groups.forEach(function (g) {
+      const active = selectedUmo === g.umo ? ' active' : '';
+      const count = (g.decisions || []).length;
+      const label = shortUmo(g.umo);
+      const safeUmoAttr = esc(g.umo).replace(/'/g, "&#39;");
+      html += '<button class="group-tab' + active + '" title="' + esc(g.umo) + '" onclick="window.selectGroup(\'' + safeUmoAttr + '\')">' +
+        '<span>👥 ' + esc(label) + '</span>' +
+        '<span class="tab-count">' + count + '</span></button>';
+    });
+
+    selBox.style.display = "flex";
+    if (html !== lastSelectorHtml) {
+      selBox.innerHTML = html;
+      lastSelectorHtml = html;
+    }
+  }
+
   function render() {
     renderMeta();
     const box = document.getElementById("groups");
     if (!state) return;
     const groups = state.groups || [];
+    renderSelector(groups);
     if (!groups.length) {
       box.innerHTML = '<div class="empty">暂无群聊活跃记录（群内产生新消息时将自动呈现）</div>';
       return;
     }
+    const visibleGroups = selectedUmo === "ALL"
+      ? groups
+      : groups.filter(function (g) { return g.umo === selectedUmo; });
     const elapsed = Math.floor((Date.now() - fetchedAt) / 1000);
-    box.innerHTML = groups.map(function (g) {
+    box.innerHTML = visibleGroups.map(function (g) {
       const followLeft = Math.max(0, (g.follow_left || 0) - elapsed);
       const silenceLeft = Math.max(0, (g.silence_left || 0) - elapsed);
       let statusBadge = '';
