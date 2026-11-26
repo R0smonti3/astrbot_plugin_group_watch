@@ -100,7 +100,7 @@ class ImageService:
                     image_urls=images,
                     system_prompt="",
                     contexts=[],
-                    session_id=session_id,
+                    session_id=f"gw_img:{session_id}" if session_id else "gw_img",
                 ),
                 timeout=25,
             )

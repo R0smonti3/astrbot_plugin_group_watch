@@ -583,12 +583,12 @@
       ["接话积极度", state.reply_willingness_desc || (state.reply_willingness + " 档")],
       ["多轮跟进", state.follow_enabled ? '<span style="color:var(--success);font-weight:700;">● 开启</span>' : '<span style="color:var(--text-muted)">○ 关闭</span>'],
       ["关注关键词", (state.wake_words && state.wake_words.length) ? esc(state.wake_words.join("、")) : '<span style="color:var(--text-muted)">未设置</span>'],
-      ["跟进互动加分", "+" + (state.follow_score_bonus || 20) + " 分"],
-      ["参考上下文", (state.judge_context_count || 8) + " 条"],
-      ["消息防抖缓冲", (state.debounce_seconds || 3) + " 秒"],
+      ["跟进互动加分", "+" + (state.follow_score_bonus != null ? state.follow_score_bonus : 20) + " 分"],
+      ["参考上下文", (state.judge_context_count != null ? state.judge_context_count : 8) + " 条"],
+      ["消息防抖缓冲", (state.debounce_seconds != null ? state.debounce_seconds : 3) + " 秒"],
       ["排队复读跟读", state.repeat_trigger_count ? state.repeat_trigger_count + " 条触发" : "已关闭"],
-      ["指令静默时长", (state.silence_duration_minutes || 10) + " 分钟"],
-      ["跟进最长维持", (state.follow_max_minutes || 10) + " 分钟"],
+      ["指令静默时长", (state.silence_duration_minutes != null ? state.silence_duration_minutes : 10) + " 分钟"],
+      ["跟进最长维持", (state.follow_max_minutes != null ? state.follow_max_minutes : 10) + " 分钟"],
       ["生效群聊", (state.groups ? state.groups.length : 0) + " 个"]
     ];
     document.getElementById("meta").innerHTML = items

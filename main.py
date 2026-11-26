@@ -45,6 +45,17 @@ except (ImportError, ValueError):
     from state import IgnoreUserStorage, StateManager
 
 
+def evaluate_judge_related(judge: dict[str, Any]) -> bool:
+    """根据评估结果字典判定是否满足接话条件（分值达标且非群友间私聊）。"""
+    if not isinstance(judge, dict):
+        return False
+    target = str(judge.get("target") or "everyone").strip().lower()
+    score = int(judge.get("score") or 0)
+    threshold = int(judge.get("threshold") or 0)
+    meets_threshold = (score >= threshold) and (target != "user")
+    return bool(judge.get("related", meets_threshold)) and meets_threshold
+
+
 class GroupWatchPlugin(Star):
     """群聊巡视：直接全流通路接入轻量判断模型；
     支持发言对象(target)识别与群友对话一票否决；
@@ -1009,7 +1020,7 @@ class GroupWatchPlugin(Star):
             reason = str(judge.get("reason") or "")
 
             # 若模型明确标记 related=False(如无可用模型)则否决；默认与兜底必须满足分值达标且非私聊他人
-            related = bool(judge.get("related", (score >= threshold) and (target != "user"))) and (score >= threshold) and (target != "user")
+            related = evaluate_judge_related(judge)
 
             if score >= threshold and target == "user":
                 reason = f"[群友间对话一票否决保持安静] {reason}".strip()
@@ -1224,7 +1235,7 @@ class GroupWatchPlugin(Star):
                 final_score = max(raw_score, 85)
                 reason = f"[关键词「{matched_kws[0]}」加权] {reason}"
             elif is_target_speaker:
-                bonus = max(0, self._int("follow_score_bonus", 15))
+                bonus = max(0, self._int("follow_score_bonus", 20))
                 final_score = min(100, raw_score + bonus)
                 if bonus > 0:
                     reason = f"[连续互动+{bonus}分] {reason}"
