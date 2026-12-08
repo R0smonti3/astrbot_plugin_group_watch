@@ -1,9 +1,7 @@
 from __future__ import annotations
 
 import asyncio
-import os
 import re
-import tempfile
 from typing import Any
 
 from astrbot.api import logger
@@ -117,13 +115,6 @@ class ImageService:
             logger.debug(f"[group_watch] 图片摘要生成失败: {exc}")
         finally:
             entry.pop("_image_task", None)
-            for path in images:
-                if not isinstance(path, str) or not path.startswith(tempfile.gettempdir()):
-                    continue
-                try:
-                    os.remove(path)
-                except OSError:
-                    pass
 
     @staticmethod
     async def wait_images(

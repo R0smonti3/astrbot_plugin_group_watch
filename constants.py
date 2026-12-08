@@ -10,6 +10,7 @@ MAX_DECISIONS = 50
 DEFAULT_JUDGE_PROVIDER = ""
 IMAGE_WAIT_SECONDS = 6
 MAX_IMAGES_PER_MESSAGE = 4
+DEBOUNCE_MAX_WAIT_SECONDS = 30
 
 # 积极度档位与门槛映射
 WILLINGNESS_THRESHOLDS: dict[int, int] = {
@@ -29,7 +30,7 @@ WILLINGNESS_LABELS: dict[int, str] = {
 }
 
 # 默认判断系统提示词
-DEFAULT_JUDGE_SYSTEM_PROMPT = """你是群聊接话评估助手。职责是评估群聊中最后一条消息的发言对象(target)以及机器人在此刻自然接话的适宜度(score)。
+DEFAULT_JUDGE_SYSTEM_PROMPT = """你是群聊接话评估助手。职责是评估群聊中最新一条或本批待评估消息的发言对象(target)以及机器人在此刻自然接话的适宜度(score)。
 总体原则：在群友公开讨论或呼唤你时自然大方搭腔；在群友专属私人对话或冲突对质时保持安静不插嘴。
 消息格式：`[时:分] 昵称(账号): 内容`；`→ 回复 ...` 为引用回复；`→ @...` 为 @ 谁。
 

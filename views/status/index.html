@@ -585,7 +585,7 @@
       ["关注关键词", (state.wake_words && state.wake_words.length) ? esc(state.wake_words.join("、")) : '<span style="color:var(--text-muted)">未设置</span>'],
       ["跟进互动加分", "+" + (state.follow_score_bonus != null ? state.follow_score_bonus : 20) + " 分"],
       ["参考上下文", (state.judge_context_count != null ? state.judge_context_count : 8) + " 条"],
-      ["消息防抖缓冲", (state.debounce_seconds != null ? state.debounce_seconds : 3) + " 秒"],
+      ["消息防抖缓冲", (state.debounce_seconds != null ? state.debounce_seconds : 5) + " 秒 / 上限 " + (state.debounce_max_wait_seconds != null ? state.debounce_max_wait_seconds : 30) + " 秒"],
       ["排队复读跟读", state.repeat_trigger_count ? state.repeat_trigger_count + " 条触发" : "已关闭"],
       ["指令静默时长", (state.silence_duration_minutes != null ? state.silence_duration_minutes : 10) + " 分钟"],
       ["跟进最长维持", (state.follow_max_minutes != null ? state.follow_max_minutes : 10) + " 分钟"],

@@ -153,7 +153,9 @@ class StateManager:
                 "last_human_event": None,
                 "decisions": [],
                 "bot_id": bot_id,
-                "bot_name": bot_name,
+                "bot_name": "",
+                "bot_name_resolved": False,
+                "_batch_first_ts": 0.0,
             }
             self._states[session_id] = state
         return state
